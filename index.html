@@ -26,46 +26,27 @@
     touch-action: manipulation;
     display:flex; flex-direction:column;
   }
-  #app{
-    flex:1; display:flex; flex-direction:column;
-    width:100%; max-width:560px; margin:0 auto; padding:16px; gap:14px;
-  }
+  #app{flex:1; display:flex; flex-direction:column; width:100%; max-width:560px; margin:0 auto; padding:16px; gap:14px;}
   .screen{flex:1; display:flex; flex-direction:column; gap:14px;}
   [hidden]{display:none !important;}
 
   h1{font-size:1.45rem; margin:0 0 6px; text-align:center;}
   .sub{color:var(--muted); font-size:.95rem; text-align:center; margin:0 0 8px;}
 
-  .field{
-    display:flex; align-items:center; justify-content:space-between; gap:12px;
-    background:var(--surface); padding:14px 16px;
-    border-radius:16px; border:1px solid var(--line);
-  }
+  .field{display:flex; align-items:center; justify-content:space-between; gap:12px; background:var(--surface); padding:14px 16px; border-radius:16px; border:1px solid var(--line);}
   .field label{font-size:1rem;}
   .field small{display:block; color:var(--muted); font-size:.78rem; font-weight:400;}
-  input[type=number]{
-    width:96px; padding:12px; font-size:1.15rem; font-weight:700;
-    text-align:center; border-radius:12px; border:1px solid var(--line);
-    background:var(--surface2); color:#fff; outline:none;
-  }
+  input[type=number]{width:96px; padding:12px; font-size:1.15rem; font-weight:700; text-align:center; border-radius:12px; border:1px solid var(--line); background:var(--surface2); color:#fff; outline:none;}
   input[type=number]:focus{border-color:var(--accent);}
 
-  .btn{
-    border:none; border-radius:16px; padding:16px; font-size:1.05rem;
-    font-weight:700; color:#fff; background:linear-gradient(160deg,var(--accent),var(--accent2));
-    box-shadow:0 4px 0 #1e2560; touch-action:manipulation;
-    transition:transform .08s, box-shadow .08s, opacity .15s;
-  }
+  .btn{border:none; border-radius:16px; padding:16px; font-size:1.05rem; font-weight:700; color:#fff; background:linear-gradient(160deg,var(--accent),var(--accent2)); box-shadow:0 4px 0 #1e2560; touch-action:manipulation; transition:transform .08s, box-shadow .08s;}
   .btn:active{transform:translateY(2px); box-shadow:0 2px 0 #1e2560;}
   .btn.ghost{background:transparent; color:var(--muted); border:1px solid var(--line); box-shadow:none;}
   .btn.ghost:active{transform:none;}
 
   .spacer{flex:1;}
 
-  #prompt{
-    text-align:center; font-size:1.05rem; min-height:2.6em; font-weight:600;
-    display:flex; align-items:center; justify-content:center;
-  }
+  #prompt{text-align:center; font-size:1.05rem; min-height:2.6em; font-weight:600; display:flex; align-items:center; justify-content:center; padding:0 6px;}
   #prompt.higher{color:var(--gold);}
   #prompt.middle{color:var(--blue);}
   #prompt.lower{color:var(--slate);}
@@ -73,60 +54,147 @@
   #gridWrap{flex:1; display:flex; align-items:center; justify-content:center; overflow:auto;}
   #grid{width:100%; display:grid; gap:10px; align-content:center; justify-content:center;}
 
+  /* ================= GIFT BOX ================= */
   .box{
     position:relative; aspect-ratio:1; width:100%;
-    border:none; border-radius:16px; padding:0;
-    background: linear-gradient(160deg,#2b3358,#1a1f38);
-    box-shadow: inset 0 1px 0 rgba(255,255,255,.06), 0 3px 0 #0b0e1a, 0 6px 16px rgba(0,0,0,.45);
-    color:#8ea0ff; font-size:clamp(1rem,6vw,2rem); font-weight:800;
-    display:grid; place-items:center; touch-action:manipulation; overflow:hidden;
-    transition: transform .12s ease, box-shadow .15s ease, background .2s;
+    border:none; border-radius:18px; padding:0;
+    color:#fff; font-weight:900;
+    display:grid; place-items:center;
+    overflow:hidden; cursor:pointer;
+    touch-action:manipulation;
+    transition:transform .15s ease, box-shadow .2s ease;
+    /* red wrapped box body */
+    background: radial-gradient(circle at 30% 25%, #ff6b6b 0%, #c1272d 55%, #7a0d16 100%);
+    box-shadow:
+      inset 0 1px 0 rgba(255,255,255,.25),
+      inset 0 -6px 10px rgba(0,0,0,.35),
+      inset 6px 0 10px rgba(0,0,0,.18),
+      inset -6px 0 10px rgba(0,0,0,.18),
+      0 5px 0 #5a0e16,
+      0 8px 20px rgba(0,0,0,.55);
   }
+
+  /* Gold vertical ribbon */
   .box:not(.revealed)::before{
-    content:""; position:absolute; inset:0; pointer-events:none;
-    background: repeating-linear-gradient(45deg, rgba(255,255,255,.035) 0 6px, transparent 6px 12px);
+    content:""; position:absolute; top:0; bottom:0;
+    left:42%; right:42%;
+    background: linear-gradient(90deg, #a97400, #ffd700 35%, #fff2a0 50%, #ffd700 65%, #a97400);
+    box-shadow: inset -2px 0 3px rgba(0,0,0,.35), inset 2px 0 3px rgba(0,0,0,.35);
+    pointer-events:none; z-index:1;
   }
-  .box .q{position:relative; opacity:.85;}
+  /* Gold horizontal ribbon */
+  .box:not(.revealed)::after{
+    content:""; position:absolute; left:0; right:0;
+    top:42%; bottom:42%;
+    background: linear-gradient(180deg, #a97400, #ffd700 35%, #fff2a0 50%, #ffd700 65%, #a97400);
+    box-shadow: inset 0 -2px 3px rgba(0,0,0,.35), inset 0 2px 3px rgba(0,0,0,.35);
+    pointer-events:none; z-index:1;
+  }
 
+  /* Round seal with "?" */
+  .box .mark{
+    position:relative; z-index:2;
+    width:44%; height:44%;
+    border-radius:50%;
+    background: radial-gradient(circle at 35% 30%, #ffffff, #f0e6e6 65%, #cbbaba);
+    color:#c1272d;
+    display:grid; place-items:center;
+    font-size: clamp(1.1rem, 6vw, 2rem);
+    font-weight:900;
+    box-shadow:
+      0 3px 8px rgba(0,0,0,.35),
+      inset 0 -3px 6px rgba(0,0,0,.18),
+      inset 0 3px 6px rgba(255,255,255,.95);
+    text-shadow: 0 1px 0 rgba(255,255,255,.6);
+  }
+
+  /* Number hidden until revealed */
+  .box .num{ display:none; }
+
+  /* ---- Selected ---- */
   .box.selected{
-    transform: translateY(-3px) scale(1.04);
-    box-shadow: 0 0 0 3px var(--accent), 0 0 24px rgba(91,110,240,.65), 0 6px 0 #0b0e1a;
-    color:#fff;
+    transform: translateY(-4px) scale(1.05);
+    animation: selectPulse 1.2s ease-in-out infinite;
   }
-  .box.spinning{color:#cfd6ff;}
+  @keyframes selectPulse{
+    0%,100%{
+      box-shadow:
+        inset 0 1px 0 rgba(255,255,255,.25),
+        inset 0 -6px 10px rgba(0,0,0,.35),
+        0 0 0 3px var(--accent),
+        0 0 28px rgba(91,110,240,.75),
+        0 5px 0 #1e2560,
+        0 10px 24px rgba(91,110,240,.4);
+    }
+    50%{
+      box-shadow:
+        inset 0 1px 0 rgba(255,255,255,.25),
+        inset 0 -6px 10px rgba(0,0,0,.35),
+        0 0 0 4px var(--accent),
+        0 0 44px rgba(91,110,240,.95),
+        0 5px 0 #1e2560,
+        0 12px 28px rgba(91,110,240,.55);
+    }
+  }
 
-  .box.revealed{color:#fff; animation: flipIn .22s ease-out;}
+  /* ---- Revealed base ---- */
+  .box.revealed{ animation: flipIn .28s ease-out; color:#fff; }
+  .box.revealed .mark{ display:none; }
+  .box.revealed .num{
+    display:block; position:relative; z-index:2;
+    font-size: clamp(1.2rem, 7vw, 2.4rem);
+    font-weight:900;
+  }
+  .box.revealed::before, .box.revealed::after{ display:none; }
 
+  /* ---- Tiers ---- */
   .box.tier-higher{
-    background: linear-gradient(160deg, var(--gold), var(--gold2));
+    background: radial-gradient(circle at 30% 25%, #fff3a0 0%, #ffd166 50%, #ff9f1c 100%);
     color:#3a2500;
-    box-shadow:0 0 0 2px rgba(255,209,102,.5), 0 0 30px rgba(255,159,28,.55), 0 5px 0 #7a4a00;
+    box-shadow:
+      inset 0 1px 0 rgba(255,255,255,.55),
+      inset 0 -6px 10px rgba(0,0,0,.15),
+      0 0 0 2px rgba(255,209,102,.65),
+      0 0 32px rgba(255,159,28,.75),
+      0 5px 0 #7a4a00;
     animation: flipIn .25s ease-out, glowPulse 1.2s ease-in-out 2;
   }
   .box.tier-middle{
-    background: linear-gradient(160deg, var(--blue), var(--blue2));
-    color:#fff; box-shadow:0 0 0 2px rgba(76,201,240,.35), 0 5px 0 #12496e;
+    background: radial-gradient(circle at 30% 25%, #8ee4ff 0%, #4cc9f0 55%, #2b7fd4 100%);
+    color:#fff;
+    box-shadow:
+      inset 0 1px 0 rgba(255,255,255,.35),
+      inset 0 -6px 10px rgba(0,0,0,.2),
+      0 0 0 2px rgba(76,201,240,.4),
+      0 5px 0 #12496e;
+    animation: flipIn .25s ease-out;
   }
   .box.tier-lower{
-    background: linear-gradient(160deg,#3a4159,#262c42);
-    color:#aab4d0; box-shadow:0 0 0 2px rgba(120,130,160,.2), 0 5px 0 #10131f;
+    background: radial-gradient(circle at 30% 25%, #4a5168 0%, #3a4159 50%, #262c42 100%);
+    color:#aab4d0;
+    box-shadow:
+      inset 0 1px 0 rgba(255,255,255,.1),
+      inset 0 -6px 10px rgba(0,0,0,.3),
+      0 0 0 2px rgba(120,130,160,.2),
+      0 5px 0 #10131f;
+    animation: flipIn .25s ease-out;
   }
-  .box.tier-lower.shake{animation: shake .5s ease;}
+  .box.tier-lower.shake{ animation: flipIn .25s ease-out, shake .5s ease; }
 
   @keyframes flipIn{
-    0%{transform: rotateY(90deg) scale(.85); opacity:.4;}
-    100%{transform: rotateY(0) scale(1); opacity:1;}
+    0%{ transform: rotateY(85deg) scale(.9); opacity:.5; }
+    100%{ transform: rotateY(0) scale(1); opacity:1; }
   }
   @keyframes glowPulse{
-    0%,100%{box-shadow:0 0 0 2px rgba(255,209,102,.5), 0 0 30px rgba(255,159,28,.55), 0 5px 0 #7a4a00;}
-    50%{box-shadow:0 0 0 4px rgba(255,209,102,.85), 0 0 50px rgba(255,159,28,.9), 0 5px 0 #7a4a00;}
+    0%,100%{ filter: brightness(1); }
+    50%{ filter: brightness(1.28); }
   }
   @keyframes shake{
-    0%,100%{transform:translateX(0);}
-    20%{transform:translateX(-6px) rotate(-2deg);}
-    40%{transform:translateX(6px) rotate(2deg);}
-    60%{transform:translateX(-4px);}
-    80%{transform:translateX(4px);}
+    0%,100%{ transform: translateX(0) rotate(0); }
+    20%{ transform: translateX(-6px) rotate(-2deg); }
+    40%{ transform: translateX(6px) rotate(2deg); }
+    60%{ transform: translateX(-4px) rotate(-1deg); }
+    80%{ transform: translateX(4px) rotate(1deg); }
   }
 
   #actions{display:flex; flex-direction:column; gap:10px; min-height:58px;}
@@ -192,7 +260,7 @@
   let N = 10, B = 6;
   let numbers = [], opened = [], boxEls = [], selected = -1;
   let busy = false;
-  let phase = "range"; // range | count | choose | revealing | revealed | openingAll | done
+  let phase = "range";
 
   function show(name){ for (const k in screens) screens[k].hidden = (k !== name); }
   function shuffle(a){
@@ -204,7 +272,6 @@
   }
   const randInt = (min, max) => min + Math.floor(Math.random() * (max - min + 1));
 
-  // leftover goes to Higher first, then Lower
   function tiers(n){
     const base = Math.floor(n / 3), rem = n % 3;
     return {
@@ -220,7 +287,6 @@
     return "higher";
   }
 
-  // B <= N -> distinct values; B > N -> every 1..N at least once + random fill
   function makeNumbers(n, b){
     const out = [];
     if (b <= n){
@@ -249,13 +315,13 @@
     gridEl.innerHTML = "";
     const cols = Math.min(6, Math.ceil(Math.sqrt(B)));
     gridEl.style.gridTemplateColumns = `repeat(${cols}, minmax(0,1fr))`;
-    gridEl.style.maxWidth = (cols * 88) + "px";
+    gridEl.style.maxWidth = (cols * 90) + "px";
 
     for (let i = 0; i < B; i++){
       const el = document.createElement("button");
       el.type = "button";
       el.className = "box";
-      el.innerHTML = '<span class="q">?</span>';
+      el.innerHTML = '<span class="mark">?</span><span class="num"></span>';
       el.addEventListener("pointerdown", onBoxTap);
       gridEl.appendChild(el);
       boxEls.push(el);
@@ -305,6 +371,7 @@
     actionsEl.appendChild(row);
   }
 
+  /* ---- Opening the selected box: NO spin, just reveal ---- */
   function openSelected(){
     if (busy || selected < 0) return;
     busy = true;
@@ -312,39 +379,24 @@
 
     const idx = selected;
     const el = boxEls[idx];
+    el.classList.remove("selected");
     actionsEl.innerHTML = "";
     promptEl.className = "";
-    promptEl.textContent = "Spinning…";
-    el.classList.remove("selected");
-    el.classList.add("spinning");
+    promptEl.textContent = "";
 
-    let elapsed = 0;
-    const duration = 1150 + Math.random() * 450;
-
-    const step = () => {
-      el.textContent = randInt(1, N);
-      const p = Math.min(elapsed / duration, 1);
-      const delay = 40 + 210 * p * p * p;
-      elapsed += delay;
-      if (elapsed < duration){
-        setTimeout(step, delay);
-      } else {
-        el.classList.remove("spinning");
-        revealBox(idx, true);
-        onFirstReveal(idx);
-      }
-    };
-    step();
+    // Reveal immediately, with tier celebration
+    revealBox(idx, true);
+    onFirstReveal(idx);
   }
 
   function revealBox(idx, celebrate){
     const el = boxEls[idx];
     const v = numbers[idx];
     opened[idx] = true;
-    el.classList.remove("selected", "spinning");
+    el.classList.remove("selected");
     const tier = tierOf(v);
     el.classList.add("revealed", "tier-" + tier);
-    el.textContent = v;
+    el.querySelector(".num").textContent = v;
 
     if (celebrate){
       if (tier === "higher"){
@@ -369,7 +421,7 @@
     busy = false;
     phase = "revealed";
 
-    if (opened.every(Boolean)){   // B === 1 edge case
+    if (opened.every(Boolean)){
       showDoneActions();
       phase = "done";
       return;
@@ -384,6 +436,7 @@
     actionsEl.appendChild(openAll);
   }
 
+  /* ---- Open all remaining: instant flip, no tier celebration ---- */
   function openAllRemaining(){
     if (busy || phase !== "revealed") return;
     busy = true;
@@ -395,7 +448,6 @@
     const remaining = [];
     for (let i = 0; i < B; i++) if (!opened[i]) remaining.push(i);
 
-    // highest first, descending
     remaining.sort((a, b) => numbers[b] - numbers[a]);
 
     const step = Math.min(70, 1600 / Math.max(remaining.length, 1));
