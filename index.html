@@ -1,0 +1,499 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#0f1220">
+<title>Lucky Boxes</title>
+<style>
+  :root{
+    --bg:#0f1220; --surface:#171c30; --surface2:#1a1f38;
+    --line:#2b3358; --text:#eef; --muted:#9aa3c7;
+    --accent:#5b6ef0; --accent2:#3a49b8;
+    --gold:#ffd166; --gold2:#ff9f1c;
+    --blue:#4cc9f0; --blue2:#2b7fd4;
+    --slate:#6b7a9e;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;min-height:100dvh;}
+  body{
+    font-family: system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    background: radial-gradient(1200px 600px at 50% -10%, #1b2242, var(--bg));
+    color:var(--text);
+    -webkit-tap-highlight-color: transparent;
+    -webkit-touch-callout: none;
+    -webkit-user-select:none; user-select:none;
+    touch-action: manipulation;
+    display:flex; flex-direction:column;
+  }
+  #app{
+    flex:1; display:flex; flex-direction:column;
+    width:100%; max-width:560px; margin:0 auto; padding:16px; gap:14px;
+  }
+  .screen{flex:1; display:flex; flex-direction:column; gap:14px;}
+  [hidden]{display:none !important;}
+
+  h1{font-size:1.45rem; margin:0 0 6px; text-align:center;}
+  .sub{color:var(--muted); font-size:.95rem; text-align:center; margin:0 0 8px;}
+
+  .field{
+    display:flex; align-items:center; justify-content:space-between; gap:12px;
+    background:var(--surface); padding:14px 16px;
+    border-radius:16px; border:1px solid var(--line);
+  }
+  .field label{font-size:1rem;}
+  .field small{display:block; color:var(--muted); font-size:.78rem; font-weight:400;}
+  input[type=number]{
+    width:96px; padding:12px; font-size:1.15rem; font-weight:700;
+    text-align:center; border-radius:12px; border:1px solid var(--line);
+    background:var(--surface2); color:#fff; outline:none;
+  }
+  input[type=number]:focus{border-color:var(--accent);}
+
+  .btn{
+    border:none; border-radius:16px; padding:16px; font-size:1.05rem;
+    font-weight:700; color:#fff; background:linear-gradient(160deg,var(--accent),var(--accent2));
+    box-shadow:0 4px 0 #1e2560; touch-action:manipulation;
+    transition:transform .08s, box-shadow .08s, opacity .15s;
+  }
+  .btn:active{transform:translateY(2px); box-shadow:0 2px 0 #1e2560;}
+  .btn.ghost{background:transparent; color:var(--muted); border:1px solid var(--line); box-shadow:none;}
+  .btn.ghost:active{transform:none;}
+
+  .spacer{flex:1;}
+
+  #prompt{
+    text-align:center; font-size:1.05rem; min-height:2.6em; font-weight:600;
+    display:flex; align-items:center; justify-content:center;
+  }
+  #prompt.higher{color:var(--gold);}
+  #prompt.middle{color:var(--blue);}
+  #prompt.lower{color:var(--slate);}
+
+  #gridWrap{flex:1; display:flex; align-items:center; justify-content:center; overflow:auto;}
+  #grid{width:100%; display:grid; gap:10px; align-content:center; justify-content:center;}
+
+  .box{
+    position:relative; aspect-ratio:1; width:100%;
+    border:none; border-radius:16px; padding:0;
+    background: linear-gradient(160deg,#2b3358,#1a1f38);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.06), 0 3px 0 #0b0e1a, 0 6px 16px rgba(0,0,0,.45);
+    color:#8ea0ff; font-size:clamp(1rem,6vw,2rem); font-weight:800;
+    display:grid; place-items:center; touch-action:manipulation; overflow:hidden;
+    transition: transform .12s ease, box-shadow .15s ease, background .2s;
+  }
+  .box:not(.revealed)::before{
+    content:""; position:absolute; inset:0; pointer-events:none;
+    background: repeating-linear-gradient(45deg, rgba(255,255,255,.035) 0 6px, transparent 6px 12px);
+  }
+  .box .q{position:relative; opacity:.85;}
+
+  .box.selected{
+    transform: translateY(-3px) scale(1.04);
+    box-shadow: 0 0 0 3px var(--accent), 0 0 24px rgba(91,110,240,.65), 0 6px 0 #0b0e1a;
+    color:#fff;
+  }
+  .box.spinning{color:#cfd6ff;}
+
+  .box.revealed{color:#fff; animation: flipIn .22s ease-out;}
+
+  .box.tier-higher{
+    background: linear-gradient(160deg, var(--gold), var(--gold2));
+    color:#3a2500;
+    box-shadow:0 0 0 2px rgba(255,209,102,.5), 0 0 30px rgba(255,159,28,.55), 0 5px 0 #7a4a00;
+    animation: flipIn .25s ease-out, glowPulse 1.2s ease-in-out 2;
+  }
+  .box.tier-middle{
+    background: linear-gradient(160deg, var(--blue), var(--blue2));
+    color:#fff; box-shadow:0 0 0 2px rgba(76,201,240,.35), 0 5px 0 #12496e;
+  }
+  .box.tier-lower{
+    background: linear-gradient(160deg,#3a4159,#262c42);
+    color:#aab4d0; box-shadow:0 0 0 2px rgba(120,130,160,.2), 0 5px 0 #10131f;
+  }
+  .box.tier-lower.shake{animation: shake .5s ease;}
+
+  @keyframes flipIn{
+    0%{transform: rotateY(90deg) scale(.85); opacity:.4;}
+    100%{transform: rotateY(0) scale(1); opacity:1;}
+  }
+  @keyframes glowPulse{
+    0%,100%{box-shadow:0 0 0 2px rgba(255,209,102,.5), 0 0 30px rgba(255,159,28,.55), 0 5px 0 #7a4a00;}
+    50%{box-shadow:0 0 0 4px rgba(255,209,102,.85), 0 0 50px rgba(255,159,28,.9), 0 5px 0 #7a4a00;}
+  }
+  @keyframes shake{
+    0%,100%{transform:translateX(0);}
+    20%{transform:translateX(-6px) rotate(-2deg);}
+    40%{transform:translateX(6px) rotate(2deg);}
+    60%{transform:translateX(-4px);}
+    80%{transform:translateX(4px);}
+  }
+
+  #actions{display:flex; flex-direction:column; gap:10px; min-height:58px;}
+  #actions .row{display:flex; gap:10px;}
+  #actions .row .btn{flex:1;}
+
+  .confetti{
+    position:fixed; width:9px; height:9px; border-radius:2px;
+    pointer-events:none; z-index:9999;
+    animation: confettiFall 1.1s cubic-bezier(.2,.7,.4,1) forwards;
+  }
+  @keyframes confettiFall{
+    0%{transform: translate(0,0) rotate(0); opacity:1;}
+    100%{transform: translate(var(--dx), var(--dy)) rotate(var(--rot)); opacity:0;}
+  }
+</style>
+</head>
+<body>
+<div id="app">
+
+  <section id="screen-range" class="screen">
+    <div class="spacer"></div>
+    <h1>🎁 Lucky Boxes</h1>
+    <p class="sub">Set the highest number. The range is 1 to N.</p>
+    <div class="field">
+      <label for="inpN">Highest number <small>3 – 30</small></label>
+      <input id="inpN" type="number" inputmode="numeric" min="3" max="30" value="10">
+    </div>
+    <button id="btnStart" class="btn" type="button">Start</button>
+    <div class="spacer"></div>
+  </section>
+
+  <section id="screen-count" class="screen" hidden>
+    <div class="spacer"></div>
+    <h1>How many boxes?</h1>
+    <p class="sub">Each box hides a lucky number from 1 to <span id="nLabel">10</span>.</p>
+    <div class="field">
+      <label for="inpB">Boxes <small>1 – 30</small></label>
+      <input id="inpB" type="number" inputmode="numeric" min="1" max="30" value="6">
+    </div>
+    <button id="btnCreate" class="btn" type="button">Create boxes</button>
+    <button id="btnBackRange" class="btn ghost" type="button">← Change highest number</button>
+    <div class="spacer"></div>
+  </section>
+
+  <section id="screen-game" class="screen" hidden>
+    <div id="prompt">Choose one of your favorite boxes</div>
+    <div id="gridWrap"><div id="grid"></div></div>
+    <div id="actions"></div>
+  </section>
+
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  const $ = id => document.getElementById(id);
+  const screens = { range:$("screen-range"), count:$("screen-count"), game:$("screen-game") };
+  const inpN = $("inpN"), inpB = $("inpB"), nLabel = $("nLabel");
+  const promptEl = $("prompt"), gridEl = $("grid"), actionsEl = $("actions");
+
+  let N = 10, B = 6;
+  let numbers = [], opened = [], boxEls = [], selected = -1;
+  let busy = false;
+  let phase = "range"; // range | count | choose | revealing | revealed | openingAll | done
+
+  function show(name){ for (const k in screens) screens[k].hidden = (k !== name); }
+  function shuffle(a){
+    for (let i = a.length - 1; i > 0; i--){
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+  const randInt = (min, max) => min + Math.floor(Math.random() * (max - min + 1));
+
+  // leftover goes to Higher first, then Lower
+  function tiers(n){
+    const base = Math.floor(n / 3), rem = n % 3;
+    return {
+      lowerCount:  base + (rem === 2 ? 1 : 0),
+      middleCount: base,
+      higherCount: base + (rem >= 1 ? 1 : 0),
+    };
+  }
+  function tierOf(v){
+    const { lowerCount, middleCount } = tiers(N);
+    if (v <= lowerCount) return "lower";
+    if (v <= lowerCount + middleCount) return "middle";
+    return "higher";
+  }
+
+  // B <= N -> distinct values; B > N -> every 1..N at least once + random fill
+  function makeNumbers(n, b){
+    const out = [];
+    if (b <= n){
+      const pool = Array.from({length:n}, (_, i) => i + 1);
+      shuffle(pool);
+      for (let i = 0; i < b; i++) out.push(pool[i]);
+    } else {
+      for (let v = 1; v <= n; v++) out.push(v);
+      for (let i = 0; i < b - n; i++) out.push(randInt(1, n));
+    }
+    return shuffle(out);
+  }
+
+  function buildGame(){
+    numbers = makeNumbers(N, B);
+    opened = new Array(B).fill(false);
+    selected = -1;
+    boxEls = [];
+    phase = "choose";
+    busy = false;
+
+    promptEl.className = "";
+    promptEl.textContent = "Choose one of your favorite boxes";
+    actionsEl.innerHTML = "";
+
+    gridEl.innerHTML = "";
+    const cols = Math.min(6, Math.ceil(Math.sqrt(B)));
+    gridEl.style.gridTemplateColumns = `repeat(${cols}, minmax(0,1fr))`;
+    gridEl.style.maxWidth = (cols * 88) + "px";
+
+    for (let i = 0; i < B; i++){
+      const el = document.createElement("button");
+      el.type = "button";
+      el.className = "box";
+      el.innerHTML = '<span class="q">?</span>';
+      el.addEventListener("pointerdown", onBoxTap);
+      gridEl.appendChild(el);
+      boxEls.push(el);
+    }
+  }
+
+  function onBoxTap(e){
+    e.preventDefault();
+    if (phase !== "choose" || busy) return;
+    const el = e.currentTarget;
+    const idx = boxEls.indexOf(el);
+    if (idx < 0 || opened[idx]) return;
+
+    if (selected >= 0 && boxEls[selected]) boxEls[selected].classList.remove("selected");
+    selected = idx;
+    el.classList.add("selected");
+    renderChooseActions();
+    if (navigator.vibrate) navigator.vibrate(15);
+  }
+
+  function renderChooseActions(){
+    actionsEl.innerHTML = "";
+    if (selected < 0) return;
+
+    const row = document.createElement("div");
+    row.className = "row";
+
+    const openBtn = document.createElement("button");
+    openBtn.type = "button";
+    openBtn.className = "btn";
+    openBtn.textContent = "Open selected box";
+    openBtn.addEventListener("click", openSelected);
+
+    const changeBtn = document.createElement("button");
+    changeBtn.type = "button";
+    changeBtn.className = "btn ghost";
+    changeBtn.textContent = "Change selection";
+    changeBtn.addEventListener("click", () => {
+      if (busy) return;
+      if (selected >= 0 && boxEls[selected]) boxEls[selected].classList.remove("selected");
+      selected = -1;
+      renderChooseActions();
+    });
+
+    row.appendChild(openBtn);
+    row.appendChild(changeBtn);
+    actionsEl.appendChild(row);
+  }
+
+  function openSelected(){
+    if (busy || selected < 0) return;
+    busy = true;
+    phase = "revealing";
+
+    const idx = selected;
+    const el = boxEls[idx];
+    actionsEl.innerHTML = "";
+    promptEl.className = "";
+    promptEl.textContent = "Spinning…";
+    el.classList.remove("selected");
+    el.classList.add("spinning");
+
+    let elapsed = 0;
+    const duration = 1150 + Math.random() * 450;
+
+    const step = () => {
+      el.textContent = randInt(1, N);
+      const p = Math.min(elapsed / duration, 1);
+      const delay = 40 + 210 * p * p * p;
+      elapsed += delay;
+      if (elapsed < duration){
+        setTimeout(step, delay);
+      } else {
+        el.classList.remove("spinning");
+        revealBox(idx, true);
+        onFirstReveal(idx);
+      }
+    };
+    step();
+  }
+
+  function revealBox(idx, celebrate){
+    const el = boxEls[idx];
+    const v = numbers[idx];
+    opened[idx] = true;
+    el.classList.remove("selected", "spinning");
+    const tier = tierOf(v);
+    el.classList.add("revealed", "tier-" + tier);
+    el.textContent = v;
+
+    if (celebrate){
+      if (tier === "higher"){
+        burstConfetti(el);
+        if (navigator.vibrate) navigator.vibrate([20, 40, 20]);
+      } else if (tier === "lower"){
+        el.classList.add("shake");
+        if (navigator.vibrate) navigator.vibrate(30);
+      }
+    }
+  }
+
+  function onFirstReveal(idx){
+    const v = numbers[idx];
+    const tier = tierOf(v);
+    promptEl.className = tier;
+    if (tier === "higher")      promptEl.textContent = `JACKPOT! You got ${v} 🎉`;
+    else if (tier === "middle") promptEl.textContent = `You got ${v} — middle tier 🙂`;
+    else                        promptEl.textContent = `You got ${v} — lower tier 😢`;
+
+    selected = -1;
+    busy = false;
+    phase = "revealed";
+
+    if (opened.every(Boolean)){   // B === 1 edge case
+      showDoneActions();
+      phase = "done";
+      return;
+    }
+
+    actionsEl.innerHTML = "";
+    const openAll = document.createElement("button");
+    openAll.type = "button";
+    openAll.className = "btn";
+    openAll.textContent = "Open all remaining boxes";
+    openAll.addEventListener("click", openAllRemaining);
+    actionsEl.appendChild(openAll);
+  }
+
+  function openAllRemaining(){
+    if (busy || phase !== "revealed") return;
+    busy = true;
+    phase = "openingAll";
+    actionsEl.innerHTML = "";
+    promptEl.className = "";
+    promptEl.textContent = "Opening all boxes…";
+
+    const remaining = [];
+    for (let i = 0; i < B; i++) if (!opened[i]) remaining.push(i);
+
+    // highest first, descending
+    remaining.sort((a, b) => numbers[b] - numbers[a]);
+
+    const step = Math.min(70, 1600 / Math.max(remaining.length, 1));
+
+    remaining.forEach((idx, k) => {
+      setTimeout(() => {
+        revealBox(idx, false);
+        if (k === remaining.length - 1){
+          setTimeout(() => {
+            busy = false;
+            phase = "done";
+            promptEl.className = "";
+            promptEl.textContent = "All boxes opened!";
+            showDoneActions();
+          }, 220);
+        }
+      }, k * step);
+    });
+  }
+
+  function showDoneActions(){
+    actionsEl.innerHTML = "";
+    const row = document.createElement("div");
+    row.className = "row";
+
+    const again = document.createElement("button");
+    again.type = "button";
+    again.className = "btn";
+    again.textContent = "Go again";
+    again.addEventListener("click", () => {
+      if (busy) return;
+      inpB.value = String(B);
+      nLabel.textContent = String(N);
+      phase = "count";
+      show("count");
+    });
+
+    const change = document.createElement("button");
+    change.type = "button";
+    change.className = "btn ghost";
+    change.textContent = "Change entity";
+    change.addEventListener("click", () => {
+      if (busy) return;
+      phase = "range";
+      show("range");
+    });
+
+    row.appendChild(again);
+    row.appendChild(change);
+    actionsEl.appendChild(row);
+  }
+
+  function burstConfetti(el){
+    const r = el.getBoundingClientRect();
+    const cx = r.left + r.width / 2;
+    const cy = r.top + r.height / 2;
+    const colors = ["#ffd166", "#ef476f", "#06d6a0", "#4cc9f0", "#ffffff", "#ff9f1c"];
+    for (let i = 0; i < 26; i++){
+      const p = document.createElement("i");
+      p.className = "confetti";
+      p.style.left = cx + "px";
+      p.style.top  = cy + "px";
+      p.style.background = colors[i % colors.length];
+      p.style.setProperty("--dx", (Math.random() * 260 - 130).toFixed(0) + "px");
+      p.style.setProperty("--dy", (Math.random() * 220 + 60).toFixed(0) + "px");
+      p.style.setProperty("--rot", (Math.random() * 720 - 360).toFixed(0) + "deg");
+      p.style.animationDelay = (Math.random() * 0.12) + "s";
+      document.body.appendChild(p);
+      setTimeout(() => p.remove(), 1600);
+    }
+  }
+
+  $("btnStart").addEventListener("click", () => {
+    let v = parseInt(inpN.value, 10);
+    if (!Number.isFinite(v)) v = 10;
+    N = Math.min(30, Math.max(3, v));
+    inpN.value = String(N);
+    nLabel.textContent = String(N);
+    phase = "count";
+    show("count");
+  });
+
+  $("btnCreate").addEventListener("click", () => {
+    let b = parseInt(inpB.value, 10);
+    if (!Number.isFinite(b)) b = 6;
+    B = Math.min(30, Math.max(1, b));
+    inpB.value = String(B);
+    show("game");
+    buildGame();
+  });
+
+  $("btnBackRange").addEventListener("click", () => {
+    phase = "range";
+    show("range");
+  });
+
+  show("range");
+})();
+</script>
+</body>
+</html>
